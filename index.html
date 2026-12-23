@@ -377,6 +377,7 @@ function codes(closed,short){
   })
 }
 const places=['Лужайка','Два водопада','Облачная лестница','Каменные ворота','Башни ветра','Ледяной пик','Крылатые скалы','Небесный мост','Замок роботов']
+const shotsPerCode=2
 let phase='menu',names,words,level,shots,hero,score,world,aim,stars,particles=[],trail=[],tick=0,bonus=false
 let pointer=null,previous=0,acc=0,nextTime=0,startTime=0,noticeTime=0,hitTime=-1000
 const now=()=>performance.now()
@@ -440,9 +441,10 @@ function loadLevel(extra){
 function refresh(){
   $('stars').textContent=score
   $('level').textContent=level<0?'Пробный запуск':(level+1)+' / 9 · '+places[level]
-  $('turn').textContent=level<0?'Верни звёзды!':'Ходит '+names[shots%2]
+  const activeShot=phase==='flight'?shots-1:shots
+  $('turn').textContent=level<0?'Верни звёзды!':'Ходит '+names[activeShot%2]
   $('shots').replaceChildren()
-  for(let i=0;i<(level<0?1:4);i++){
+  for(let i=0;i<(level<0?1:shotsPerCode);i++){
     const dot=document.createElement('i')
     dot.className=i>=shots?'live':''
     $('shots').append(dot)
@@ -499,7 +501,7 @@ function endShot(){
 }
 function advance(){
   show('toast',false)
-  if(level<0||shots===4){
+  if(level<0||shots>=shotsPerCode){
     if(level===8)finish()
     else readCode()
   }else{
@@ -653,8 +655,8 @@ function frame(t){
   const dt=Math.min(70,t-previous)
   previous=t
   if(phase==='release'&&t-startTime>=100){
-    world.launch(aim.v,hero);shots++;refresh()
-    aim=null;phase='flight';acc=0
+    world.launch(aim.v,hero);shots++
+    aim=null;phase='flight';acc=0;refresh()
   }
   if(phase==='flight'){
     acc+=dt
